@@ -3,25 +3,20 @@ import { Card, Col, Row } from "react-bootstrap";
 
 function CardTop3() {
   const [instituicoesEnsino, setInstituicoesEnsino] = useState([]);
+  const URL_BASE = "http://localhost:5000";
 
   useEffect(() => {
-    async function carregarDadosNoLocalStorage() {
-      const dadosSalvos = localStorage.getItem("instituicoesEnsino");
-
-      if (dadosSalvos) {
-        setInstituicoesEnsino(JSON.parse(dadosSalvos));
+    fetch(`${URL_BASE}/instituicoesEnsino`)
+      .then((data) => {
+        return data.json();
+      })
+      .then((data) => {
+        setInstituicoesEnsino([...data]);
+      })
+      .catch((error) => {
+        console.log(error);
         return;
-      }
-
-      const response = await fetch("/escolasPB.json");
-      const dados = await response.json();
-
-      localStorage.setItem("instituicoesEnsino", JSON.stringify(dados));
-
-      setInstituicoesEnsino(dados);
-    }
-
-    carregarDadosNoLocalStorage();
+      });
   }, []);
 
   const top3 = instituicoesEnsino.slice(0, 3);
@@ -29,20 +24,15 @@ function CardTop3() {
   return (
     <>
       <Row>
-        {top3.map((atual) => (
-          <Col>
-            <Card
-              key={atual.co_entidade}
-              style={{ width: "18rem", marginBottom: "1rem" }}
-            >
+        {top3.map((atual, i) => (
+          <Col key={i}>
+            <Card style={{ width: "18rem", marginBottom: "1rem" }}>
               <Card.Body>
                 <Card.Title>{atual.no_entidade}</Card.Title>
-                <Card.Text>
-                  <Row>
-                    {atual.no_municipio} - {atual.sg_uf}
-                  </Row>
-                  <Row>matriculas: {atual.qt_mat_bas}</Row>
-                </Card.Text>
+                <p>
+                  {atual.no_municipio} - {atual.sg_uf}
+                </p>
+                <p>Matrículas: {atual.qt_mat_bas}</p>
               </Card.Body>
             </Card>
           </Col>

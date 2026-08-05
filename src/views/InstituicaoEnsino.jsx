@@ -1,65 +1,107 @@
 import { useState, useEffect } from "react";
-import { Button, Container, Form, Table } from "react-bootstrap";
+import {
+  Button,
+  Col,
+  Container,
+  Form,
+  Modal,
+  ModalBody,
+  ModalHeader,
+  Row,
+  Table,
+} from "react-bootstrap";
+import FormInstituicaoEnsino from "../components/FormInstituicaoEnsino";
 
 const InstituicaoEnsino = () => {
+  const URL_BASE = "http://localhost:5000";
   let [instituicoesEnsino, setInstituicoesEnsino] = useState([]);
 
-  let [nome, setNome] = useState("");
+  //modal->
+
+  const [show, setShow] = useState(false);
+
+  let abrirModal = () => {
+    setShow(true);
+  };
+
+  let fecharModal = () => {
+    setShow(false);
+  };
 
   useEffect(() => {
-    async function carregarDadosNoLocalStorage() {
-      const dadosSalvos = localStorage.getItem("instituicoesEnsino");
-
-      if (dadosSalvos) {
-        setInstituicoesEnsino(JSON.parse(dadosSalvos));
+    fetch(`${URL_BASE}/instituicoesEnsino`)
+      .then((response) => {
+        return response.json();
+      })
+      .then((data) => {
+        setInstituicoesEnsino([...data]);
+      })
+      .catch((error) => {
+        console.log(error);
         return;
-      }
-
-      const response = await fetch("escolasPB.json");
-      const dados = await response.json();
-
-      localStorage.setItem("instituicoesEnsino", JSON.stringify(dados));
-
-      setInstituicoesEnsino(dados);
-    }
-
-    carregarDadosNoLocalStorage();
+      });
   }, []);
 
   return (
     <Container>
-      <Form>
-        <Form.Group>
-          <Form.Label>Nome</Form.Label>
-          <Form.Control
-            type="text"
-            value={nome}
-            onChange={(event) => {
-              setNome(event.target.value);
-            }}
-          />
-        </Form.Group>
-        <Button type="submit">Enviar</Button>
-      </Form>
+      <Row className="pt-4">
+        <Col xs="10" lg="10">
+          <Form.Control type="text" placeholder="Busca" />
+        </Col>
+        <Col xs="2" lg="2" className="d-flex gap-2">
+          <Button>Buscar</Button>
+          <Button onClick={abrirModal}>+</Button>
+        </Col>
+      </Row>
 
-      <Table striped bordered hover>
+      <Modal show={show} onHide={fecharModal}>
+        <ModalHeader>
+          <Modal.Title>Novo Cadastro de Instituição</Modal.Title>
+        </ModalHeader>
+        <ModalBody>
+          <FormInstituicaoEnsino onSucess={fecharModal} />
+        </ModalBody>
+      </Modal>
+
+      <br />
+      <Table hover responsive striped bordered>
         <thead>
           <tr>
             <th>Instituição</th>
             <th>Código INEP</th>
+            <th>Nome da UF</th>
+            <th>Sigla UF</th>
+            <th>Código UF</th>
             <th>Município</th>
-            <th>UF</th>
-            <th>Matrículas</th>
+            <th>Código Município</th>
+            <th>Ano do Censo</th>
+            <th>Matrículas Básicas</th>
+            <th>Educação Infantil</th>
+            <th>Ensino Fundamental</th>
+            <th>Ensino Médio</th>
+            <th>Ensino Profissional</th>
+            <th>EJA</th>
+            <th>Educação Especial</th>
           </tr>
         </thead>
         <tbody>
-          {instituicoesEnsino.map((instituicao) => (
-            <tr key={instituicao.co_entidade}>
+          {instituicoesEnsino.map((instituicao, index) => (
+            <tr key={index}>
               <td>{instituicao.no_entidade}</td>
               <td>{instituicao.co_entidade}</td>
-              <td>{instituicao.no_municipio}</td>
+              <td>{instituicao.no_uf}</td>
               <td>{instituicao.sg_uf}</td>
+              <td>{instituicao.co_uf}</td>
+              <td>{instituicao.no_municipio}</td>
+              <td>{instituicao.co_municipio}</td>
+              <td>{instituicao.nu_ano_censo}</td>
               <td>{instituicao.qt_mat_bas}</td>
+              <td>{instituicao.qt_mat_inf}</td>
+              <td>{instituicao.qt_mat_fund}</td>
+              <td>{instituicao.qt_mat_med}</td>
+              <td>{instituicao.qt_mat_prof}</td>
+              <td>{instituicao.qt_mat_eja}</td>
+              <td>{instituicao.qt_mat_esp}</td>
             </tr>
           ))}
         </tbody>

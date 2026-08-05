@@ -2,10 +2,11 @@ import { useEffect } from "react";
 import { useState } from "react";
 import { Button, Col, Form, Row } from "react-bootstrap";
 
-const FormInstituicaoEnsino = ({ onSucess }) => {
+const FormInstituicaoEnsino = ({ instituicaoEnsino, onSucess }) => {
   const URL_BASE = "http://localhost:5000";
 
   const [formData, setFormData] = useState({
+    id: "",
     no_entidade: "",
     co_entidade: "",
     no_uf: "",
@@ -28,6 +29,12 @@ const FormInstituicaoEnsino = ({ onSucess }) => {
   let [municipios, setMunicipios] = useState([]);
 
   useEffect(() => {
+    if (instituicaoEnsino) {
+      setFormData({ ...instituicaoEnsino });
+    }
+  }, [instituicaoEnsino]);
+
+  useEffect(() => {
     const carregarEstados = async () => {
       await fetch("https://servicodados.ibge.gov.br/api/v1/localidades/estados")
         .then((response) => {
@@ -47,7 +54,6 @@ const FormInstituicaoEnsino = ({ onSucess }) => {
 
   useEffect(() => {
     const carregarMunicipiosUF = async () => {
-
       await fetch(
         `https://servicodados.ibge.gov.br/api/v1/localidades/estados/${formData.co_uf}/municipios`,
       )
@@ -83,7 +89,7 @@ const FormInstituicaoEnsino = ({ onSucess }) => {
     }
 
     const codigoUF = Number(event.target.value);
-    
+
     const { sigla, nome } = estados.find((estado) => estado.id === codigoUF);
     setFormData((prevForm) => ({
       ...prevForm,
@@ -104,27 +110,38 @@ const FormInstituicaoEnsino = ({ onSucess }) => {
     }
 
     const nomeMunicipio = event.target.value;
-    
-    const {id} = municipios.find((municipio) => municipio.nome === nomeMunicipio);
+
+    const { id } = municipios.find(
+      (municipio) => municipio.nome === nomeMunicipio,
+    );
     setFormData((prevForm) => ({
       ...prevForm,
-      ["co_municipio"]: id, 
-      ["no_municipio"]: nomeMunicipio
+      ["co_municipio"]: id,
+      ["no_municipio"]: nomeMunicipio,
     }));
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
-    fetch(`${URL_BASE}/instituicoesEnsino`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(formData),
-    });
+    const metodo = formData.id ? "PUT" : "POST";
+    const url = formData.id
+      ? `${URL_BASE}/instituicoesEnsino/${formData.id}`
+      : `${URL_BASE}/instituicoesEnsino`;
 
-    onSucess();
+    try {
+      await fetch(url, {
+        method: metodo,
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
+
+      onSucess();
+    } catch (error) {
+      console.log(error);
+    }
   };
 
   return (
@@ -163,20 +180,12 @@ const FormInstituicaoEnsino = ({ onSucess }) => {
         <Row>
           <Col md={10}>
             <Form.Label>Nome da UF</Form.Label>
-            <Form.Control
-              name="no_uf"
-              value={formData.no_uf}
-              readOnly
-            />
+            <Form.Control name="no_uf" value={formData.no_uf} readOnly />
           </Col>
 
           <Col md={2}>
             <Form.Label>Sigla UF</Form.Label>
-            <Form.Control
-              name="sg_uf"
-              value={formData.sg_uf}
-              readOnly
-            />
+            <Form.Control name="sg_uf" value={formData.sg_uf} readOnly />
           </Col>
         </Row>
 

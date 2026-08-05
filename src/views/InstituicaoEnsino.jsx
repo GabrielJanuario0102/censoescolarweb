@@ -12,15 +12,56 @@ import {
 } from "react-bootstrap";
 import FormInstituicaoEnsino from "../components/FormInstituicaoEnsino";
 
-const InstituicaoEnsino = () => {
+let InstituicaoEnsino = () => {
   const URL_BASE = "http://localhost:5000";
   let [instituicoesEnsino, setInstituicoesEnsino] = useState([]);
+
+  const [instituicaoEnsino, setInstituicaoEnsino] = useState({
+    id:"",
+    no_entidade: "",
+    co_entidade: "",
+    no_uf: "",
+    sg_uf: "",
+    co_uf: "",
+    no_municipio: "",
+    co_municipio: "",
+    nu_ano_censo: 0,
+    qt_mat_bas: 0,
+    qt_mat_inf: 0,
+    qt_mat_fund: 0,
+    qt_mat_med: 0,
+    qt_mat_prof: 0,
+    qt_mat_eja: 0,
+    qt_mat_esp: 0,
+  });
 
   //modal->
 
   const [show, setShow] = useState(false);
 
-  let abrirModal = () => {
+  let abrirModalEditar = () => {
+    setShow(true);
+  };
+
+  let abrirModalCadastrar = () => {
+    setInstituicaoEnsino({
+      id: "",
+      no_entidade: "",
+      co_entidade: "",
+      no_uf: "",
+      sg_uf: "",
+      co_uf: "",
+      no_municipio: "",
+      co_municipio: "",
+      nu_ano_censo: 0,
+      qt_mat_bas: 0,
+      qt_mat_inf: 0,
+      qt_mat_fund: 0,
+      qt_mat_med: 0,
+      qt_mat_prof: 0,
+      qt_mat_eja: 0,
+      qt_mat_esp: 0,
+    });
     setShow(true);
   };
 
@@ -42,6 +83,15 @@ const InstituicaoEnsino = () => {
       });
   }, []);
 
+  let editarInstituicao = (instituicao) => {
+    setInstituicaoEnsino(() => ({ ...instituicao }));
+    abrirModalEditar();
+  };
+
+  useEffect(() => {
+    console.log(instituicaoEnsino);
+  }, [instituicaoEnsino]);
+
   return (
     <Container>
       <Row className="pt-4">
@@ -50,7 +100,7 @@ const InstituicaoEnsino = () => {
         </Col>
         <Col xs="2" lg="2" className="d-flex gap-2">
           <Button>Buscar</Button>
-          <Button onClick={abrirModal}>+</Button>
+          <Button onClick={abrirModalCadastrar}>+</Button>
         </Col>
       </Row>
 
@@ -59,7 +109,10 @@ const InstituicaoEnsino = () => {
           <Modal.Title>Novo Cadastro de Instituição</Modal.Title>
         </ModalHeader>
         <ModalBody>
-          <FormInstituicaoEnsino onSucess={fecharModal} />
+          <FormInstituicaoEnsino
+            instituicaoEnsino={instituicaoEnsino}
+            onSucess={fecharModal}
+          />
         </ModalBody>
       </Modal>
 
@@ -67,6 +120,7 @@ const InstituicaoEnsino = () => {
       <Table hover responsive striped bordered>
         <thead>
           <tr>
+            <th></th>
             <th>Instituição</th>
             <th>Código INEP</th>
             <th>Nome da UF</th>
@@ -87,6 +141,16 @@ const InstituicaoEnsino = () => {
         <tbody>
           {instituicoesEnsino.map((instituicao, index) => (
             <tr key={index}>
+              <td>
+                <Button
+                  className="btn-success"
+                  onClick={() => {
+                    editarInstituicao(instituicao);
+                  }}
+                >
+                  Editar
+                </Button>
+              </td>
               <td>{instituicao.no_entidade}</td>
               <td>{instituicao.co_entidade}</td>
               <td>{instituicao.no_uf}</td>
